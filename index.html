@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ähnlichkeit interaktiv üben</title>
+<meta name="claude:search" content="Interaktive Lernseite für Mathematik Klasse 9 zu Ähnlichkeit, Streckfaktor, Maßstab, ähnlichen Dreiecken, zentrischer Streckung sowie Umfang und Flächeninhalt von Vierecken. Zuerst erklärt ein Wissensteil mit Zeichnungen das Thema, dann lösen Lernende Aufgaben per Klick oder Eingabe, holen sich Tipps und sehen sofort, ob ihre Antwort stimmt. Am Ende zeigt eine Ergebniskarte gelöste Aufgaben, Tipps und wie oft die Seite verlassen wurde. Gestaltet wie ein kariertes Schulheft.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: friendly, clear, encouraging
+   IDEA a squared school exercise book (Karoheft) with blue ink, red teacher pen and yellow highlighter
+   PICTURE a live zentrische Streckung on squared paper: slider k redraws the image triangle and its rays
+   COLOUR paper white on faint blue squares, ink royal blue, red pen for corrections, green tick, yellow marker for tips
+   TYPE Kalam (handwritten headings) + Nunito (text)
+   LAYOUT laptop: title strip, then demo full width with controls at its right; phone: title, demo, controls stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fdfdfa,#0f1724);--grid:light-dark(#dbe5f2,#1c2940);--ink:light-dark(#1a2233,#e6ecf7);--soft:light-dark(#55607a,#a7b3c9);--blue:light-dark(#1d3f9e,#93b2ff);--blue2:light-dark(#e7eeff,#1a2a4d);--red:light-dark(#c8202d,#ff7b84);--redbg:light-dark(#fdecee,#3a1820);--green:light-dark(#18804a,#6be0a0);--greenbg:light-dark(#e6f6ed,#12301f);--mark:light-dark(#fff1a6,#4a4210);--orange:light-dark(#d0611a,#ffad70);--card:light-dark(#ffffff,#141f31);--line:light-dark(#c9d4e6,#2b3a57)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+h1,h2,h3{font-family:Kalam,"Comic Sans MS",cursive;color:var(--blue);line-height:1.08;letter-spacing:-.01em;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(4px);border-bottom:2px solid var(--line)}
+.top .wrap{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;padding-block:10px}
+.top b{font-family:Kalam,cursive;font-size:22px;color:var(--blue);margin-right:auto}
+.top a{color:var(--ink);text-decoration:none;font-weight:700;padding:8px 12px;border-radius:10px}
+.top a:hover{background:var(--blue2)}
+.prog{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--soft);font-size:15px;white-space:nowrap}
+.prog i{display:block;width:90px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.prog i span{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+.leave{background:var(--redbg);color:var(--red);font-weight:800;font-size:14px;padding:6px 10px;border-radius:10px;white-space:nowrap}
+.fsb{min-height:40px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+.fsmsg{background:var(--mark);color:light-dark(#3d3500,#fff3b0);text-align:center;padding:8px 16px;font-weight:700}
+@media(max-width:600px){.fsb{display:none}.top b{display:none}.top .wrap{flex-wrap:nowrap;gap:4px}.top a{padding:8px 6px;font-size:15px;white-space:nowrap}.prog i{width:50px}.prog{margin-left:auto}}
+</style>
+<nav class="top"><div class="wrap"><b>Ähnlichkeit</b><a href="#wissen">1 · Verstehen</a><a href="#ueben">2 · Üben</a><span class="leave" id="leave" hidden></span><button class="fsb" id="fsb" type="button">Vollbild</button><span class="prog" title="gelöste Aufgaben"><i><span id="pbar"></span></i><span id="ptxt">0 / 0</span></span></div></nav>
+<div class="fsmsg" id="fsmsg" hidden>Vollbild ist in diesem Browser nicht möglich. Bitte bleib trotzdem auf dieser Seite.</div>
+
+<style>
+.hero{padding-block:clamp(22px,4vw,44px) 18px}
+.hero h1{font-size:clamp(36px,5.4vw,54px)}
+.hero p{max-width:62ch;margin:10px 0 0;font-size:18px}
+.demo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;margin-top:22px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 3px 0 var(--line)}
+.demo .fig{position:relative;aspect-ratio:16/10.5}
+.demo svg{position:absolute;inset:0;width:100%;height:100%}
+.ctrl h2{font-size:28px}
+.kval{font-family:Kalam,cursive;font-size:64px;color:var(--orange);line-height:1;margin:8px 0 2px}
+.kart{font-weight:800;font-size:19px}
+input[type=range]{width:100%;height:44px;accent-color:var(--orange);margin:8px 0}
+.facts{margin:6px 0 0;padding:0;list-style:none}
+.facts li{padding:7px 0;border-bottom:1px dashed var(--line);display:flex;justify-content:space-between;gap:10px}
+.facts b{white-space:nowrap}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:800;text-decoration:none}
+.btn.o{background:transparent;color:var(--blue)}
+@media(max-width:760px){.demo{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="wrap hero">
+ <h1>Ähnlichkeit und zentrische Streckung</h1>
+ <p>Zuerst verstehst du die wichtigsten Ideen. Danach übst du mit Aufgaben. Bleib bitte auf dieser Seite: Sie zählt, wie oft du sie verlässt. Bei jeder Aufgabe kannst du einen <mark style="background:var(--mark);color:inherit;padding:0 4px;border-radius:4px">Tipp</mark> holen und sofort prüfen, ob deine Antwort stimmt.</p>
+ <div class="demo">
+  <div class="fig"><svg id="demo" role="img" aria-label="Zentrische Streckung eines Dreiecks vom Punkt Z aus"></svg></div>
+  <div class="ctrl">
+   <h2>Probier es aus!</h2>
+   <p style="margin:4px 0 0">Schiebe den Regler. Das Dreieck ABC wird von Z aus gestreckt.</p>
+   <div class="kval">k = <span id="kv">2</span></div>
+   <div class="kart" id="kart">Vergrößerung</div>
+   <input type="range" id="kr" min="0.5" max="3" step="0.5" value="2" aria-label="Streckfaktor k">
+   <ul class="facts">
+    <li>Seite AB <b>2 Kästchen</b></li>
+    <li>Seite A′B′ <b id="kab">4 Kästchen</b></li>
+    <li>Weg Z → A <b>2 rechts, 1 hoch</b></li>
+    <li>Weg Z → A′ <b id="kza">4 rechts, 2 hoch</b></li>
+   </ul>
+   <div class="cta"><a class="btn" href="#wissen">Erst verstehen</a><a class="btn o" href="#ueben">Direkt üben</a></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.sec{padding-block:clamp(28px,4vw,52px)}
+.sec>h2{font-size:clamp(32px,4.2vw,44px)}
+.lead{max-width:65ch;margin:6px 0 20px;color:var(--soft)}
+.know{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.kc{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:start}
+.kc h3{font-size:27px;grid-column:1/-1}
+.kc p{margin:0 0 8px}
+.kc .rule{background:var(--mark);padding:6px 10px;border-radius:8px;font-weight:800;display:inline-block;margin:2px 0 8px}
+.kc svg{width:150px;height:auto}
+.kc.wide{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.scroll{overflow-x:auto}
+.ftab{width:100%;border-collapse:collapse;font-size:16px}
+@media(max-width:460px){.ftab{font-size:14px}.ftab td,.ftab th{padding:6px 4px}}
+.ftab td,.ftab th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}
+.ftab th{color:var(--soft);font-weight:700}
+.ftab td:nth-child(n+2){white-space:nowrap}
+@media(max-width:820px){.know{grid-template-columns:minmax(0,1fr)}.kc.wide{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.kc{grid-template-columns:minmax(0,1fr)}.kc svg{width:100%;max-width:220px}}
+</style>
+<section class="wrap sec" id="wissen">
+ <h2>1 · Verstehen</h2>
+ <p class="lead">Lies die fünf Karten in Ruhe. Die gelben Sätze sind die wichtigsten Regeln.</p>
+ <div class="know">
+  <article class="kc">
+   <h3>Der Streckfaktor k</h3>
+   <div>
+    <p>Wird eine Figur vergrößert oder verkleinert, wird <b>jede Seite mit derselben Zahl k</b> multipliziert. Die Winkel bleiben gleich.</p>
+    <span class="rule">k = Bild : Original</span>
+    <p>k &gt; 1: Vergrößerung · k &lt; 1: Verkleinerung · k = 1: gleich groß</p>
+    <p style="color:var(--soft)">Beispiel: 3 cm werden 6 cm → k = 6 : 3 = 2.</p>
+   </div>
+   <svg viewBox="0 0 150 110" aria-label="Kleines und doppelt so großes Rechteck"><rect x="8" y="62" width="40" height="24" fill="var(--blue2)" stroke="var(--blue)" stroke-width="2.5"/><rect x="62" y="38" width="80" height="48" fill="color-mix(in srgb,var(--orange) 18%,transparent)" stroke="var(--orange)" stroke-width="2.5"/><text x="28" y="102" text-anchor="middle" font-size="12" fill="var(--soft)">3 cm</text><text x="102" y="102" text-anchor="middle" font-size="12" fill="var(--soft)">6 cm</text><text x="100" y="28" text-anchor="middle" font-size="14" font-weight="800" fill="var(--orange)">k = 2</text></svg>
+  </article>
+  <article class="kc">
+   <h3>Der Maßstab</h3>
+   <div>
+    <p>Ein Maßstab ist ein Streckfaktor für Karten, Pläne und Modelle.</p>
+    <span class="rule">Maßstab = Bild : Original</span>
+    <p><b>1 : 100</b>: 1 cm im Plan sind 100 cm = 1 m echt (Verkleinerung).<br><b>5 : 1</b>: Das Bild ist 5-mal so groß (Vergrößerung).</p>
+    <p style="color:var(--soft)">1 m = 100 cm · 1 km = 100 000 cm · 1 cm = 10 mm</p>
+   </div>
+   <svg viewBox="0 0 150 110" aria-label="Kartenausschnitt mit Maßstabsleiste"><rect x="6" y="8" width="138" height="72" rx="6" fill="var(--blue2)" stroke="var(--line)" stroke-width="2"/><path d="M16 62 C40 30 70 70 96 36 S130 26 136 20" fill="none" stroke="var(--orange)" stroke-width="3" stroke-dasharray="6 4"/><circle cx="16" cy="62" r="5" fill="var(--blue)"/><circle cx="136" cy="20" r="5" fill="var(--red)"/><rect x="10" y="90" width="40" height="6" fill="var(--ink)"/><rect x="50" y="90" width="40" height="6" fill="none" stroke="var(--ink)"/><text x="96" y="97" font-size="12" fill="var(--soft)">1 : 25 000</text></svg>
+  </article>
+  <article class="kc">
+   <h3>Ähnlich oder nicht?</h3>
+   <div>
+    <p>Zwei Figuren sind <b>ähnlich</b>, wenn sie die gleiche Form haben: gleiche Winkel und alle Seiten mit demselben Faktor.</p>
+    <span class="rule">Für jede Seite Bild : Original rechnen. Alles gleich? → ähnlich</span>
+    <p style="color:var(--soft)">Dreiecke: kurze Seite mit kurzer, lange mit langer vergleichen. Alle Quadrate sind ähnlich, Rechtecke nicht immer.</p>
+   </div>
+   <svg viewBox="0 0 150 110" aria-label="Zwei ähnliche rechtwinklige Dreiecke"><path d="M10 96 L52 96 L10 64 Z" fill="var(--blue2)" stroke="var(--blue)" stroke-width="2.5"/><path d="M66 96 L142 96 L66 38 Z" fill="color-mix(in srgb,var(--orange) 18%,transparent)" stroke="var(--orange)" stroke-width="2.5"/><text x="30" y="108" text-anchor="middle" font-size="11" fill="var(--soft)">4</text><text x="5" y="84" text-anchor="end" font-size="11" fill="var(--soft)">3</text><text x="104" y="108" text-anchor="middle" font-size="11" fill="var(--soft)">8</text><text x="62" y="70" text-anchor="end" font-size="11" fill="var(--soft)">6</text></svg>
+  </article>
+  <article class="kc">
+   <h3>Zentrische Streckung</h3>
+   <div>
+    <p>Alle Strahlen starten in einem Punkt, dem <b>Streckzentrum Z</b>. Der Bildpunkt P′ liegt auf dem Strahl von Z durch P.</p>
+    <span class="rule">Weg von Z zu P zählen · mal k · von Z aus abzählen</span>
+    <p style="color:var(--soft)">Z finden: Linien durch P und P′ verlängern. Wo sie sich treffen, liegt Z.</p>
+   </div>
+   <svg viewBox="0 0 150 110" aria-label="Strahl von Z durch P zu P Strich"><line x1="12" y1="96" x2="144" y2="14" stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="12" cy="96" r="6" fill="var(--ink)"/><circle cx="56" cy="69" r="5" fill="var(--blue)"/><circle cx="100" cy="41" r="5" fill="var(--orange)"/><text x="12" y="84" font-size="13" font-weight="800" fill="var(--ink)">Z</text><text x="58" y="88" font-size="13" font-weight="800" fill="var(--blue)">P</text><text x="104" y="60" font-size="13" font-weight="800" fill="var(--orange)">P′</text></svg>
+  </article>
+  <article class="kc wide">
+   <h3>Umfang und Flächeninhalt von Vierecken</h3>
+   <div>
+    <p><b>Umfang u</b> = Länge des ganzen Randes (cm, m). <b>Flächeninhalt A</b> = Größe der Fläche (cm², m²).</p>
+    <span class="rule">Erst die Formel aufschreiben, dann einsetzen.</span>
+    <p style="color:var(--soft)">Beim Parallelogramm und Trapez ist h die Höhe: Sie steht senkrecht auf der Grundseite.</p>
+   </div>
+   <div class="scroll"><table class="ftab"><thead><tr><th>Viereck</th><th>Umfang</th><th>Flächeninhalt</th></tr></thead><tbody>
+    <tr><td>Quadrat</td><td>u = 4 · a</td><td>A = a · a</td></tr>
+    <tr><td>Rechteck</td><td>u = 2 · (a + b)</td><td>A = a · b</td></tr>
+    <tr><td>Parallelogramm</td><td>u = 2 · (a + b)</td><td>A = g · h</td></tr>
+    <tr><td>Trapez</td><td>u = a + b + c + d</td><td>A = (a + c) : 2 · h</td></tr>
+   </tbody></table></div>
+  </article>
+ </div>
+</section>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.tabs button{min-height:44px;padding:6px 14px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.q{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.q.ok{border-color:var(--green)}
+.q.wide{grid-column:1/-1}
+.qh{display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap}
+.qn{font-family:Kalam,cursive;font-size:24px;color:var(--blue);flex:none}
+.qt{font-weight:600;flex:1 1 240px}
+.tag{font-size:13px;color:var(--soft);margin-left:auto;white-space:nowrap}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:44px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 10px;text-align:left;font-weight:600}
+.opts button:hover{border-color:var(--blue)}
+.opts button.right{border-color:var(--green);background:var(--greenbg)}
+.opts button.wrong{border-color:var(--red);background:var(--redbg);text-decoration:line-through}
+.inp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.inp input{font:inherit;font-size:17px;width:150px;min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.inp .u{font-weight:700}
+.act{display:flex;gap:8px;flex-wrap:wrap}
+.act button{min-height:44px;padding:6px 14px;border-radius:10px;font-weight:800;border:2px solid var(--blue);background:var(--blue);color:#fff}
+.act .tip{background:var(--mark);border-color:var(--mark);color:#3d3500}
+.act .sol{background:transparent;color:var(--soft);border-color:var(--line)}
+.fb{border-radius:10px;padding:8px 12px;font-weight:700;display:none}
+.fb.show{display:block}
+.fb.y{background:var(--greenbg);color:var(--green)}
+.fb.n{background:var(--redbg);color:var(--red)}
+.hint{display:none;background:var(--mark);color:light-dark(#3d3500,#fff3b0);border-radius:10px;padding:8px 12px}
+.hint.show{display:block}
+.solbox{display:none;border-left:4px solid var(--blue);padding:6px 12px;background:var(--blue2);border-radius:0 10px 10px 0}
+.solbox.show{display:block}
+.gridq{position:relative;width:100%;max-width:520px;aspect-ratio:var(--ar)}
+.gridq svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+.done{margin-top:22px;background:var(--card);border:2px dashed var(--green);border-radius:16px;padding:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.done p{margin:0;flex:1 1 100%}
+.nm{font:inherit;font-size:17px;min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:180px}
+.ov{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,#000 55%,transparent);display:grid;place-items:center;padding:16px}
+.ov[hidden]{display:none}
+.rc{background:var(--card);border:3px solid var(--blue);border-radius:18px;padding:22px 24px;width:min(440px,100%);box-shadow:0 6px 0 var(--line)}
+.rc h2{font-size:34px}
+.rc dl{display:grid;grid-template-columns:auto auto;gap:6px 16px;margin:14px 0;font-size:18px}
+.rc dt{color:var(--soft)}
+.rc dd{margin:0;font-weight:800;text-align:right;white-space:nowrap}
+.rcn{color:var(--soft);margin:0 0 12px}
+@media(max-width:820px){.qs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.opts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap sec" id="ueben">
+ <h2>2 · Üben</h2>
+ <p class="lead">Wähle ein Thema oder übe alles. Erst selbst probieren, dann den Tipp nutzen. Die Lösung kannst du dir nach einem Versuch anzeigen lassen.</p>
+ <div class="tabs" id="tabs" role="toolbar" aria-label="Themen"></div>
+ <div class="qs" id="qs"></div>
+ <div class="done"><p id="donetxt">Du hast noch keine Aufgabe gelöst. Los geht’s!</p><label for="nm" style="font-weight:700">Dein Vorname</label><input id="nm" class="nm" autocomplete="off" placeholder="Vorname"><button class="btn" id="res" type="button">Ergebnis zeigen</button><button class="btn o" id="reset" type="button">Von vorn beginnen</button></div>
+<div class="ov" id="ov" hidden><div class="rc" role="dialog" aria-modal="true" aria-labelledby="rch"><h2 id="rch">Mein Ergebnis</h2><dl id="rcl"></dl><p class="rcn">Zeige diese Karte deiner Lehrkraft.</p><button class="btn" id="rcx" type="button">Schließen</button></div></div>
+</section>
+
+<footer class="wrap" style="padding:20px max(4vw,16px) 40px;color:var(--soft);font-size:14px">Mathematik Klasse 9 · Ähnlichkeit · Dein Fortschritt wird nur in diesem Browser gespeichert. Die Seite zählt, wie oft du sie verlässt.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const fmt=n=>String(Math.round(n*100)/100).replace('.',',');
+// ---------- Demo ----------
+const dsv=$('#demo'),kr=$('#kr');
+const Z=[1,1],T=[[3,2],[5,2],[3,4]],C=16,R=10.5;
+function demo(){
+ const k=+kr.value,W=dsv.clientWidth,H=dsv.clientHeight;if(!W)return;
+ const s=Math.min(W/C,H/R),ox=(W-s*C)/2,oy=(H-s*R)/2;
+ const X=x=>ox+x*s,Y=y=>oy+(R-0.5-y)*s;
+ let g='';
+ for(let i=0;i<=C;i++)g+=`<line x1="${X(i)}" y1="${Y(-.5)}" x2="${X(i)}" y2="${Y(R-.5)}" stroke="var(--grid)" stroke-width="1"/>`;
+ for(let j=0;j<=R;j++){const y=Y(j-.5);g+=`<line x1="${X(0)}" y1="${y}" x2="${X(C)}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>`}
+ const I=T.map(([x,y])=>[Z[0]+k*(x-Z[0]),Z[1]+k*(y-Z[1])]);
+ I.concat(T).forEach(p=>{g+=`<line x1="${X(Z[0])}" y1="${Y(Z[1])}" x2="${X(p[0])}" y2="${Y(p[1])}" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="6 5"/>`});
+ const poly=(P,c,f)=>`<polygon points="${P.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${f}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`;
+ g+=poly(T,'var(--blue)','color-mix(in srgb,var(--blue) 16%,transparent)');
+ g+=poly(I,'var(--orange)','color-mix(in srgb,var(--orange) 16%,transparent)');
+ const fs=Math.max(13,s*.55);
+ const lab=(p,t,c,dx,dy)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${s*.13}" fill="${c}"/><text x="${X(p[0])+dx*s}" y="${Y(p[1])+dy*s}" font-size="${fs}" font-weight="800" fill="${c}" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px">${t}</text>`;
+ const off=[[-.35,.6],[.4,.6],[-.45,-.25]];
+ T.forEach((p,i)=>g+=lab(p,'ABC'[i],'var(--blue)',...off[i]));
+ I.forEach((p,i)=>g+=lab(p,'ABC'[i]+'′','var(--orange)',...off[i]));
+ g+=lab(Z,'Z','var(--ink)',-.45,.25);
+ dsv.innerHTML=g;
+ $('#kv').textContent=fmt(k);
+ $('#kart').textContent=k>1?'Vergrößerung':k<1?'Verkleinerung':'gleich groß';
+ $('#kab').textContent=fmt(2*k)+' Kästchen';
+ $('#kza').textContent=fmt(2*k)+' rechts, '+fmt(k)+' hoch';
+}
+kr.addEventListener('input',demo);
+const dro=new ResizeObserver(demo);dro.observe(dsv);
+
+// ---------- Aufgaben ----------
+const TOP={k:'Streckfaktor',m:'Maßstab',a:'Ähnlichkeit',z:'Zentrische Streckung',v:'Vierecke'};
+const Q=[
+ {t:'k',type:'mc',q:'Eine Strecke wird von 4 cm auf 10 cm vergrößert. Wie groß ist der Streckfaktor k?',o:['k = 2,5','k = 6','k = 0,4','k = 14'],a:0,h:['k = Bild : Original. Was ist hier das Bild, was das Original?','Rechne 10 : 4.'],s:'k = 10 : 4 = 2,5'},
+ {t:'k',type:'num',q:'Eine Strecke ist 12 cm lang. Sie wird mit k = 1/3 verkleinert. Wie lang ist das Bild?',u:'cm',a:4,h:['Bild = Original · k','„Mal 1/3“ ist dasselbe wie „geteilt durch 3“.'],s:'12 cm · 1/3 = 12 cm : 3 = 4 cm'},
+ {t:'k',type:'mc',q:'Der Streckfaktor ist k = 0,8. Was passiert mit der Figur?',o:['Sie wird größer.','Sie wird kleiner.','Sie bleibt gleich groß.','Sie wird verzerrt.'],a:1,h:['Vergleiche k mit der Zahl 1.'],s:'0,8 ist kleiner als 1, also Verkleinerung.'},
+ {t:'k',type:'mc',q:'Der Streckfaktor ist k = 7/4. Was passiert mit der Figur?',o:['Sie wird größer.','Sie wird kleiner.','Sie bleibt gleich groß.','Das kann man nicht sagen.'],a:0,h:['Ist der Zähler größer oder kleiner als der Nenner?','7/4 = 1,75'],s:'7/4 = 1,75 ist größer als 1, also Vergrößerung.'},
+ {t:'k',type:'num',q:'Ein Rechteck ist 5 cm breit. Es wird mit k = 2,4 vergrößert. Wie breit ist das Bild?',u:'cm',a:12,h:['Jede Seite wird mit k multipliziert.'],s:'5 cm · 2,4 = 12 cm'},
+ {t:'m',type:'mc',q:'Was bedeutet der Maßstab 1 : 500?',o:['Vergrößerung, k = 500','Verkleinerung, k = 1/500','Vergrößerung, k = 1/500','Verkleinerung, k = 500'],a:1,h:['Maßstab = Bild : Original. Welche Zahl steht vorne?'],s:'1 : 500 heißt: 1 cm im Bild sind 500 cm in echt. Das ist eine Verkleinerung mit k = 1/500.'},
+ {t:'m',type:'num',q:'Auf einer Karte im Maßstab 1 : 50 000 ist ein Weg 3 cm lang. Wie viele km ist der Weg in Wirklichkeit lang?',u:'km',a:1.5,h:['Rechne zuerst 3 cm · 50 000.','100 000 cm sind 1 km.'],s:'3 cm · 50 000 = 150 000 cm = 1,5 km'},
+ {t:'m',type:'num',q:'Ein Modellauto im Maßstab 1 : 25 ist 16 cm lang. Wie lang ist das echte Auto in Metern?',u:'m',a:4,h:['Echt = Modell · 25','100 cm = 1 m'],s:'16 cm · 25 = 400 cm = 4 m'},
+ {t:'m',type:'num',q:'Ein Foto zeigt eine Ameise im Maßstab 50 : 1. Im Bild ist sie 15 cm lang. Wie lang ist sie wirklich in mm?',u:'mm',a:3,h:['Hier ist das Bild größer. Original = Bild : 50.','1 cm = 10 mm'],s:'15 cm : 50 = 0,3 cm = 3 mm'},
+ {t:'m',type:'num',q:'Rechne um: 2,4 km = ? cm',u:'cm',a:240000,h:['1 km = 1 000 m und 1 m = 100 cm.','1 km = 100 000 cm'],s:'2,4 · 100 000 = 240 000 cm'},
+ {t:'a',type:'mc',q:'Sind die Rechtecke 3 cm × 2 cm und 9 cm × 6 cm ähnlich?',o:['Ja, k = 3','Ja, k = 4','Nein','Nur die Breiten passen.'],a:0,h:['Rechne für beide Seiten Bild : Original.','9 : 3 = ? und 6 : 2 = ?'],s:'9 : 3 = 3 und 6 : 2 = 3. Beide Faktoren sind gleich, also ähnlich mit k = 3.'},
+ {t:'a',type:'mc',q:'Sind die Rechtecke 4 cm × 2 cm und 6 cm × 4 cm ähnlich?',o:['Ja, k = 1,5','Ja, k = 2','Nein'],a:2,h:['Rechne 6 : 4 und 4 : 2. Sind die Ergebnisse gleich?'],s:'6 : 4 = 1,5, aber 4 : 2 = 2. Die Faktoren sind verschieden, also nicht ähnlich.'},
+ {t:'a',type:'mc',q:'Ein Dreieck hat die Seiten 5 cm, 12 cm und 13 cm. Welches Dreieck ist dazu ähnlich?',o:['10 cm, 24 cm, 26 cm','6 cm, 13 cm, 14 cm','5 cm, 13 cm, 15 cm','15 cm, 36 cm, 40 cm'],a:0,h:['Vergleiche kurze mit kurzer, mittlere mit mittlerer, lange mit langer Seite.','Bei „6, 13, 14“ wurde nur 1 addiert – das ist nicht ähnlich.'],s:'10 : 5 = 2, 24 : 12 = 2, 26 : 13 = 2. Alle Faktoren sind 2.'},
+ {t:'a',type:'num',q:'Ein Dreieck hat die Seiten 4 cm, 6 cm und 8 cm. Es wird mit k = 1,5 vergrößert. Wie lang ist die längste Seite des Bildes?',u:'cm',a:12,h:['Welche Seite ist die längste? Multipliziere sie mit k.'],s:'8 cm · 1,5 = 12 cm'},
+ {t:'a',type:'mc',q:'Ein Dreieck wird mit k = 2 vergrößert. Ein Winkel ist im Original 40° groß. Wie groß ist er im Bild?',o:['20°','40°','80°','42°'],a:1,h:['Was passiert bei einer Vergrößerung mit den Winkeln?'],s:'Winkel bleiben bei ähnlichen Figuren gleich: 40°.'},
+ {t:'a',type:'num',q:'Ein Stab ist 2 m hoch und wirft einen 3 m langen Schatten. Zur gleichen Zeit wirft ein Turm einen 24 m langen Schatten. Wie hoch ist der Turm?',u:'m',a:16,h:['Stab mit Schatten und Turm mit Schatten bilden ähnliche Dreiecke.','k = 24 : 3. Dann Turmhöhe = 2 m · k.'],s:'k = 24 : 3 = 8, Turm = 2 m · 8 = 16 m'},
+ {t:'z',type:'grid',wide:1,q:'Klicke auf den Gitterpunkt, an dem P′ liegt. Streckzentrum Z, Streckfaktor k = 2.',c:10,r:6,Z:[1,1],P:[3,2],k:2,h:['Zähle den Weg von Z zu P: rechts, dann hoch.','Der Weg ist 2 rechts, 1 hoch. Mal 2 ergibt 4 rechts, 2 hoch – von Z aus.'],s:'Weg Z → P: 2 rechts, 1 hoch. Mal 2: 4 rechts, 2 hoch. P′ liegt bei 4 rechts, 2 hoch von Z aus.'},
+ {t:'z',type:'grid',wide:1,q:'Klicke auf den Gitterpunkt, an dem P′ liegt. Streckfaktor k = 0,5 (Verkleinerung).',c:10,r:6,Z:[9,1],P:[5,5],k:.5,h:['Hier liegt Z rechts unten. Zähle den Weg von Z zu P: nach links und nach oben.','4 links, 4 hoch – davon die Hälfte.'],s:'Weg Z → P: 4 links, 4 hoch. Die Hälfte: 2 links, 2 hoch. P′ liegt zwischen Z und P.'},
+ {t:'z',type:'grid',wide:1,q:'Klicke auf den Gitterpunkt, an dem P′ liegt. Streckfaktor k = 3.',c:10,r:7,Z:[1,6],P:[3,5],k:3,h:['Z liegt oben. Zähle: rechts und nach unten.','2 rechts, 1 runter. Mal 3.'],s:'Weg Z → P: 2 rechts, 1 runter. Mal 3: 6 rechts, 3 runter.'},
+ {t:'z',type:'mc',q:'Welche Aussage über die zentrische Streckung stimmt?',o:['P′ liegt auf dem Strahl von Z durch P.','P′ liegt immer rechts von P.','Z liegt immer zwischen P und P′.','Die Winkel werden mit k multipliziert.'],a:0,h:['Denk an die Lampe und den Schatten: Wo starten alle Lichtstrahlen?'],s:'Alle Strahlen starten in Z. P′ liegt auf dem Strahl von Z durch P.'},
+ {t:'z',type:'num',q:'P ist 3 cm von Z entfernt. Es wird mit k = 2,5 gestreckt. Wie weit ist P′ von Z entfernt?',u:'cm',a:7.5,h:['Abstand Z bis P′ = k · Abstand Z bis P'],s:'3 cm · 2,5 = 7,5 cm'},
+ {t:'z',type:'mc',q:'Ein Rechteck 2 × 1 und ein Rechteck 4 × 3 sind gezeichnet. Kann das eine zentrische Streckung sein?',o:['Ja, mit k = 2','Ja, mit k = 3','Nein, die Faktoren sind verschieden.'],a:2,h:['Rechne 4 : 2 und 3 : 1.'],s:'4 : 2 = 2, aber 3 : 1 = 3. Die Figuren sind nicht ähnlich, also ist es keine zentrische Streckung.'},
+ {t:'v',type:'num',q:'Ein Rechteck ist 7 cm lang und 4,5 cm breit. Berechne den Flächeninhalt.',u:'cm²',a:31.5,h:['A = a · b'],s:'A = 7 cm · 4,5 cm = 31,5 cm²'},
+ {t:'v',type:'num',q:'Dasselbe Rechteck (7 cm × 4,5 cm): Berechne den Umfang.',u:'cm',a:23,h:['u = 2 · (a + b)','Erst die Klammer: 7 + 4,5.'],s:'u = 2 · (7 + 4,5) = 2 · 11,5 = 23 cm'},
+ {t:'v',type:'num',q:'Ein Parallelogramm hat die Grundseite g = 9 cm und die Höhe h = 4 cm. Berechne den Flächeninhalt.',u:'cm²',a:36,h:['A = g · h – nicht die schräge Seite nehmen!'],s:'A = 9 cm · 4 cm = 36 cm²'},
+ {t:'v',type:'num',q:'Ein Trapez hat a = 10 cm, c = 6 cm und h = 5 cm. Berechne den Flächeninhalt.',u:'cm²',a:40,h:['A = (a + c) : 2 · h','(10 + 6) : 2 = 8'],s:'A = (10 + 6) : 2 · 5 = 8 · 5 = 40 cm²'},
+ {t:'v',type:'num',q:'Ein quadratischer Garten hat einen Umfang von 28 m. Wie groß ist sein Flächeninhalt?',u:'m²',a:49,h:['Ein Quadrat hat 4 gleich lange Seiten: a = u : 4.','a = 7 m'],s:'a = 28 m : 4 = 7 m, A = 7 m · 7 m = 49 m²'},
+ {t:'v',type:'num',q:'Ein Rechteck hat den Flächeninhalt 36 cm² und ist 9 cm lang. Wie breit ist es?',u:'cm',a:4,h:['A = a · b, also b = A : a.'],s:'b = 36 : 9 = 4 cm'}
+];
+const KEY='aehnlichkeit-ueben-v1';
+let solved={};try{solved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(solved))}catch(e){}};
+let filt='all';
+const tabs=$('#tabs');
+tabs.innerHTML=[['all','Alle Aufgaben'],...Object.entries(TOP)].map(([k,v])=>`<button type="button" data-t="${k}" aria-pressed="${k==='all'}">${v}</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.t;tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+const parse=v=>{v=String(v).trim().replace(/\s/g,'').replace(/[a-zA-Z²³]+$/,'').replace(/\./g,m=>m).replace(',', '.');if(/^-?\d+(\.\d+)?\/\d+(\.\d+)?$/.test(v)){const[a,b]=v.split('/');return a/b}return v===''?NaN:Number(v)};
+function body(q,i){
+ if(q.type==='mc')return `<div class="opts">${q.o.map((o,j)=>`<button type="button" data-o="${j}">${o}</button>`).join('')}</div>`;
+ if(q.type==='num')return `<div class="inp"><label class="sr" for="in${i}" style="position:absolute;left:-9999px">Antwort</label><input id="in${i}" inputmode="decimal" autocomplete="off" placeholder="Antwort"><span class="u">${q.u}</span><button type="button" class="btn chk">Prüfen</button></div>`;
+ return `<div class="gridq" style="--ar:${q.c}/${q.r}"><svg id="g${i}" role="img" aria-label="Karofeld mit Z und P. Klicke auf einen Gitterpunkt."></svg></div><div class="act" style="margin-top:-2px"><button type="button" class="chk">Prüfen</button></div>`;
+}
+function render(){
+ $('#qs').innerHTML=Q.map((q,i)=>(filt==='all'||filt===q.t)?`<article class="q${q.wide?' wide':''}${solved[i]?' ok':''}" data-i="${i}">
+  <div class="qh"><span class="qn">${i+1}</span><span class="qt">${q.q}</span><span class="tag">${TOP[q.t]}</span></div>
+  ${body(q,i)}
+  <div class="fb" aria-live="polite"></div>
+  <div class="hint"></div>
+  <div class="solbox"><b>Lösung:</b> ${q.s}</div>
+  <div class="act"><button type="button" class="tip">Tipp</button><button type="button" class="sol" disabled>Lösung zeigen</button></div>
+ </article>`:'').join('');
+ document.querySelectorAll('.q').forEach(el=>{const i=+el.dataset.i,q=Q[i];el._hint=0;el._try=0;if(q.type==='grid')drawGrid(i,null);if(solved[i])mark(el,true,'Schon gelöst. Super!')});
+ prog();
+}
+function mark(el,ok,msg){
+ const fb=el.querySelector('.fb');fb.className='fb show '+(ok?'y':'n');fb.textContent=msg;
+ el._try++;el.querySelector('.sol').disabled=false;
+ if(ok&&!solved[el.dataset.i]){el.classList.add('ok');solved[el.dataset.i]={t:el._try,h:el._hint};save();prog()}
+}
+function drawGrid(i,pick){
+ const q=Q[i],s=document.getElementById('g'+i);if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const pad=.5,cs=Math.min(W/(q.c+pad*2),H/(q.r+pad*2)),ox=(W-cs*q.c)/2,oy=(H-cs*q.r)/2;
+ const X=x=>ox+x*cs,Y=y=>oy+(q.r-y)*cs;s._m={cs,ox,oy};
+ let g='';for(let a=0;a<=q.c;a++)g+=`<line x1="${X(a)}" y1="${Y(0)}" x2="${X(a)}" y2="${Y(q.r)}" stroke="var(--grid)" stroke-width="1.5"/>`;
+ for(let b=0;b<=q.r;b++)g+=`<line x1="${X(0)}" y1="${Y(b)}" x2="${X(q.c)}" y2="${Y(b)}" stroke="var(--grid)" stroke-width="1.5"/>`;
+ const fs=Math.max(14,cs*.45);
+ const pt=(p,t,c,r)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${r}" fill="${c}"/><text x="${X(p[0])+cs*.35}" y="${Y(p[1])-cs*.25}" font-size="${fs}" font-weight="800" fill="${c}" style="paint-order:stroke;stroke:var(--card);stroke-width:4px">${t}</text>`;
+ const sol=s._showSol;
+ if(sol){const P2=[q.Z[0]+q.k*(q.P[0]-q.Z[0]),q.Z[1]+q.k*(q.P[1]-q.Z[1])];const far=q.k>=1?P2:q.P;g+=`<line x1="${X(q.Z[0])}" y1="${Y(q.Z[1])}" x2="${X(far[0])}" y2="${Y(far[1])}" stroke="var(--soft)" stroke-width="2" stroke-dasharray="6 5"/>`;g+=pt(P2,'P′','var(--green)',cs*.16)}
+ g+=pt(q.Z,'Z','var(--ink)',cs*.15)+pt(q.P,'P','var(--blue)',cs*.14);
+ const sel=pick||s._pick;if(sel){s._pick=sel;g+=`<circle cx="${X(sel[0])}" cy="${Y(sel[1])}" r="${cs*.2}" fill="none" stroke="var(--orange)" stroke-width="3"/><circle cx="${X(sel[0])}" cy="${Y(sel[1])}" r="${cs*.08}" fill="var(--orange)"/>`}
+ s.innerHTML=g;
+}
+const gro=new ResizeObserver(es=>es.forEach(e=>{const id=e.target.id;if(id&&id[0]==='g')drawGrid(+id.slice(1),null)}));
+const qs=$('#qs');
+new MutationObserver(()=>qs.querySelectorAll('.gridq svg').forEach(s=>gro.observe(s))).observe(qs,{childList:true});
+qs.addEventListener('click',e=>{
+ const el=e.target.closest('.q');if(!el)return;const i=+el.dataset.i,q=Q[i];
+ const svg=e.target.closest('.gridq svg');
+ if(svg){const r=svg.getBoundingClientRect(),m=svg._m;const x=Math.round((e.clientX-r.left-m.ox)/m.cs),y=Math.round(q.r-(e.clientY-r.top-m.oy)/m.cs);if(x>=0&&x<=q.c&&y>=0&&y<=q.r)drawGrid(i,[x,y]);return}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('tip')){const h=el.querySelector('.hint');if(el._hint<q.h.length){el._hint++;st.h++;saveSt();h.innerHTML=q.h.slice(0,el._hint).map((t,j)=>`<div>Tipp ${j+1}: ${t}</div>`).join('');h.classList.add('show')}if(el._hint>=q.h.length)b.textContent='Keine weiteren Tipps';return}
+ if(b.classList.contains('sol')){el.querySelector('.solbox').classList.add('show');if(q.type==='grid'){const s=document.getElementById('g'+i);s._showSol=1;drawGrid(i,null)}return}
+ if(q.type==='mc'&&b.dataset.o!==undefined){const j=+b.dataset.o;if(j===q.a){b.classList.add('right');mark(el,true,'Richtig! '+q.s)}else{b.classList.add('wrong');mark(el,false,'Leider falsch. Versuch es noch einmal oder hol dir einen Tipp.')}return}
+ if(b.classList.contains('chk')){
+  if(q.type==='num'){const v=parse(el.querySelector('input').value);if(isNaN(v)){mark(el,false,'Bitte gib eine Zahl ein, z. B. 2,5.');el._try--;return}const ok=Math.abs(v-q.a)<=Math.max(.01,Math.abs(q.a)*.005);mark(el,ok,ok?'Richtig! '+q.s:'Das stimmt noch nicht. Prüfe deine Rechnung oder hol dir einen Tipp.')}
+  else{const s=document.getElementById('g'+i),p=s._pick;if(!p){mark(el,false,'Klicke zuerst auf einen Gitterpunkt.');el._try--;return}const P2=[q.Z[0]+q.k*(q.P[0]-q.Z[0]),q.Z[1]+q.k*(q.P[1]-q.Z[1])];const ok=p[0]===P2[0]&&p[1]===P2[1];if(ok){s._showSol=1;drawGrid(i,null)}mark(el,ok,ok?'Richtig! '+q.s:'Nicht ganz. Zähle den Weg von Z zu P noch einmal und nimm ihn '+fmt(q.k)+'-mal.')}
+ }
+});
+qs.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.inp input')){e.target.closest('.inp').querySelector('.chk').click()}});
+function prog(){
+ const n=Q.length,d=Object.keys(solved).length;
+ $('#pbar').style.width=(d/n*100)+'%';$('#ptxt').textContent=d+' / '+n;
+ $('#donetxt').textContent=d===0?'Du hast noch keine Aufgabe gelöst. Los geht’s!':d===n?'Alle '+n+' Aufgaben gelöst – stark! Du bist gut vorbereitet.':'Du hast '+d+' von '+n+' Aufgaben gelöst. Weiter so!';
+}
+$('#reset').addEventListener('click',()=>{solved={};st.h=0;st.s=Date.now();saveSt();save();render()});
+// ---------- Fokus, Vollbild, Ergebnis ----------
+const SK='aehnlichkeit-stats-v1';
+let st={l:0,h:0,s:Date.now()};try{Object.assign(st,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
+function saveSt(){try{localStorage.setItem(SK,JSON.stringify(st))}catch(e){}}
+saveSt();
+const lv=$('#leave');
+function showLeave(){if(st.l>0){lv.hidden=false;lv.textContent='Seite verlassen: '+st.l+'×'}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){st.l++;saveSt()}else showLeave()});
+showLeave();
+$('#fsb').addEventListener('click',()=>{const d=document.documentElement,m=$('#fsmsg');try{const p=d.requestFullscreen?d.requestFullscreen():d.webkitRequestFullscreen?d.webkitRequestFullscreen():null;if(p&&p.catch)p.catch(()=>{m.hidden=false});else if(!p)m.hidden=false}catch(e){m.hidden=false}});
+try{$('#nm').value=localStorage.getItem('aehnlichkeit-name')||''}catch(e){}
+$('#nm').addEventListener('input',e=>{try{localStorage.setItem('aehnlichkeit-name',e.target.value)}catch(x){}});
+$('#res').addEventListener('click',()=>{
+ const v=Object.values(solved),n=Q.length,d=v.length,first=v.filter(x=>typeof x==='object'&&x.t===1).length;
+ const min=Math.max(1,Math.round((Date.now()-st.s)/60000)),now=new Date();
+ const name=$('#nm').value.trim()||'(kein Name)';
+ const rows=[['Name',name],['Datum',now.toLocaleDateString('de-DE')+', '+now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})],['Gelöst',d+' von '+n],['Beim 1. Versuch richtig',String(first)],['Tipps benutzt',String(st.h)],['Seite verlassen',st.l+'×'],['Übungszeit','ca. '+min+' min']];
+ const dl=$('#rcl');dl.innerHTML='';rows.forEach(([a,b])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=b;if(a==='Seite verlassen'&&st.l>0)dd.style.color='var(--red)';dl.append(dt,dd)});
+ $('#ov').hidden=false;$('#rcx').focus();
+});
+$('#rcx').addEventListener('click',()=>{$('#ov').hidden=true});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').hidden=true});
+render();
+}
+</script>
+</body>
+</html>
